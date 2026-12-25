@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UR10 铲泥控制系统 — 考研复试项目整理</title>
+<link rel="stylesheet" href="[https://cdn.jsdelivr.net/npm/katex](https://cdn.jsdelivr.net/npm/katex)@0.16.11/dist/katex.min.css](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css)">
+<link rel="stylesheet" href="https[https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-](https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-)dark.min.css](https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css)">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg-sidebar: #161b22;
+  --bg-card: #1c2333;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --accent: #58a6ff;
+  --accent-green: #3fb950;
+  --border: #30363d;
+  --code-bg: #161b22;
+  --radius: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-sidebar: #f6f8fa;
+  --bg-card: #f0f3f6;
+  --text: #1f2328;
+  --text-muted: #656d76;
+  --accent: #0969da;
+  --accent-green: #1a7f37;
+  --border: #d0d7de;
+  --code-bg: #f6f8fa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  line-height: 1.7;
+}
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  transition: transform 0.25s ease;
+}
+.sidebar-header {
+  padding: 1.25rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-header h1 {
+  font-size: 1.05rem;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+.sidebar-header p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.search-input {
+  flex: 1;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.85rem;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent); }
+.btn {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.nav-list {
+  list-style: none;
+  overflow-y: auto;
+  padding: 0.75rem 0.5rem;
+  flex: 1;
+}
+.nav-item {
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 0.25rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+.nav-item:hover {
+  background: var(--bg-card);
+  color: var(--text);
+}
+.nav-item.active {
+  background: rgba(88, 166, 255, 0.15);
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sidebar-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.sidebar-footer a:hover { text-decoration: underline; }
+.main {
+  margin-left: 280px;
+  flex: 1;
+  padding: 2rem 2.5rem 4rem;
+  max-width: 980px;
+  width: 100%;
+}
+.mobile-bar {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  padding: 0 1rem;
+  gap: 0.75rem;
+  z-index: 90;
+}
+.content h1 { font-size: 1.85rem; margin: 0 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); }
+.content h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
+.content h3 { font-size: 1.15rem; margin: 1.4rem 0 0.5rem; color: var(--accent); }
+.content p { margin: 0.75rem 0; }
+.content ul, .content ol { margin: 0.6rem 0 0.6rem 1.5rem; }
+.content li { margin: 0.3rem 0; }
+.content blockquote {
+  border-left: 4px solid var(--accent);
+  background: var(--bg-card);
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--text-muted);
+}
+.content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+.content th, .content td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+.content th { background: var(--bg-card); font-weight: 600; }
+.content pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.content code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+.content pre code { background: none; padding: 0; }
+.content a { color: var(--accent); text-decoration: none; }
+.content a:hover { text-decoration: underline; }
+.content hr { border: none; border-top: 1px solid var(--border); margin: 1.75rem 0; }
+.mermaid {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin: 1rem 0;
+  text-align: center;
+  overflow-x: auto;
+}
+.math-block {
+  margin: 1rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+.doc-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  gap: 1rem;
+}
+.doc-nav button {
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.doc-nav button:hover { border-color: var(--accent); color: var(--accent); }
+.search-results {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+@media (max-width: 860px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .mobile-bar { display: flex; }
+  .main { margin-left: 0; padding: 4.25rem 1.25rem 3rem; }
+}
+</style>
+</head>
+<body>
+<div class="mobile-bar">
+  <button class="btn" id="menuBtn">☰ 目录</button>
+  <span style="font-weight:600;color:var(--accent);font-size:0.95rem;">UR10 考研复试项目整理</span>
+</div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>UR10 铲泥控制系统</h1>
+    <p>考研复试项目整理 · 7 篇专题</p>
+    <div class="toolbar">
+      <input class="search-input" id="searchInput" type="text" placeholder="搜索标题或正文…">
+      <button class="btn" id="themeBtn" title="切换亮/暗主题">🌓</button>
+    </div>
+  </div>
+  <div class="search-results" id="searchInfo" style="display:none;"></div>
+  <ul class="nav-list" id="navList"></ul>
+  <div class="sidebar-footer">
+    <a href="../">← 返回文档首页</a>
+    <span>GitHub Pages</span>
+  </div>
+</aside>
+
+<main class="main">
+  <article class="content" id="content"></article>
+  <div class="doc-nav" id="docNav"></div>
+</main>
+
+<script src="[https://cdn.jsdelivr.net/npm/marked@12](https://cdn.jsdelivr.net/npm/marked@12)..0.2/marked.min.js](https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js)"></script>
+<script src="[https://cdn.jsdelivr.net/npm/highlight](https://cdn.jsdelivr.net/npm/highlight).js@11.9.0/lib/highlight.min.js](https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js)"></script>
+<script src="[https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex)..min.js](https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js)"></script>
+<script src="[https://cdn.jsdelivr.net/npm/mermaid@10.9](https://cdn.jsdelivr.net/npm/mermaid@10.9)..1/dist/mermaid.min.js](https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js)"></script>
+<script>
+const DOCS = [{"id": "00", "file": "00_项目总览与复试话术.md", "title": "00 项目总览与复试话术", "content": "# 00 项目总览与复试话术\n\n> **适用范围**：UR10 六轴协作机械臂铲泥（scooping）自动化控制系统主线（`realtime_trajectory_fit_gui/` + C++ MEX 加速层 + UR10 实时 TCP 通信）。  \n> **使用建议**：复试前先背熟本文的 **2 分钟标准版**，再按需要跳转到后续 6 篇专题文档查公式、代码和追问话术。\n\n---\n\n## 1. 一句话定位\n\n这是一个面向**工业/科研场景中非结构化物料（泥料）铲取任务**的 **UR10 六轴协作机械臂自动化控制系统**。系统以 **MATLAB R2025a + C++17 MEX 双链路架构**为核心，实现了从「参数化三段式铲泥轨迹生成 → 逆运动学（IK）求解 → 三类碰撞检测 → 3D 实时可视化 → UR10 真机 TCP 通信」的完整闭环。\n\n---\n\n## 2. 项目解决什么问题\n\n| 痛点 | 本项目的做法 |\n| :--- | :--- |\n| 传统示教点位难以适应不同泥面高度、盆体位置与切入角度 | 采用**参数化三段式轨迹**（切入 `seg0` → 圆弧 `seg1` → 提升 `seg2`），通过 `environment_runtime_config.yaml` 与 GUI 滑条实时调整 |\n| 6-DOF 机械臂沿连续笛卡尔轨迹做 IK 容易出现关节跳变或奇异发散 | 设计**多级权重 + 多种子扩展 + 连续性代价**的 IK 求解策略，配合阻尼最小二乘（DLS）与五次多项式关节插值 |\n| 铲斗贴近盆壁作业，极易发生自碰撞或工具-盆体干涉 | 引入 **2 mm 间隙阈值**的三类碰撞检测（自碰撞、工具-本体、工具-盆体），底层用 FCL 加速 |\n| 纯 MATLAB 求解整条轨迹耗时较长，难以实时调参预览 | 构建 **C++17 MEX 加速层**（Eigen3 / FCL / KDL / urdfdom），并保留 MATLAB 主链作为**自动回退** |\n| 离线轨迹需要安全落地到真实 UR10 机械臂 | 封装 **双端口 TCP 通信**（30003 端口 125 Hz 状态流 + 30002 端口 URScript 指令下发） |\n\n---\n\n## 3. 核心功能闭环\n\n```mermaid\nflowchart LR\n    A[用户调参<br/>GUI / YAML] --> B[三段式铲泥轨迹生成<br/>seg0→seg1→seg2]\n    B --> C[逆运动学求解 IK<br/>MEX 优先 / MATLAB 回退]\n    C --> D[五次多项式关节插值<br/>C2 连续平滑]\n    D --> E[三类碰撞检测<br/>2mm 间隙阈值]\n    E --> F[3D 场景可视化<br/>预览与碰撞标记]\n    F --> G[UR10 真机通信<br/>30003 RTDE / 30002 URScript]\n```\n\n---\n\n## 4. 复试口头陈述模板（可直接背诵）\n\n### 4.1 30 秒电梯演讲（适合自我介绍结尾）\n\n> “我本科/备考期间重点做了一个 **UR10 六轴协作机械臂铲泥自动化控制系统**。针对铲取任务需要适应不同泥面高度和盆体位姿的问题，我设计了**三段式参数化铲泥轨迹**（斜线切入、圆弧装载、垂直提升），采用**阻尼最小二乘（DLS）配合多级权重与多种子策略**求解连续逆运动学，并结合 **五次多项式关节插值** 保证运动平滑。工程上采用了 **MATLAB + C++ MEX（Eigen3/FCL/KDL）双链路架构**，实现了 **2 mm 阈值**的三类碰撞检测和实时回退机制，同时完成了 **UR10 125 Hz RTDE 实时通信**，能够完成从参数调优到真机执行的闭环。”\n\n### 4.2 2 分钟标准版（老师说“介绍一下你的这个项目”）\n\n> **背景与目标**：这个项目是做 **UR10 六轴机械臂的铲泥任务自动化控制**，目标是让机械臂在带盆体的工作空间内，根据泥面高度、切入角度和盆体位姿，自动生成一条无碰撞、平滑连续的铲泥轨迹并可视化预览，最后能下发到真机执行。\n>\n> **核心方法**：\n> 1. **轨迹规划**：把铲泥动作拆成 YOZ 平面内的三段式轨迹——`seg0` 沿入泥角 $\\theta$ 斜线切入、`seg1` 圆弧装载（半径约 0.4 m）、`seg2` 沿世界 Z 轴垂直提升，用 `xPlane` 控制 X 截面位置。\n> 2. **运动学与平滑**：IK 采用**多级权重**（`strict → relaxed → very_relaxed → position_only`）和**多种子扩展策略**（上一帧解、home 位姿、零构型、腕关节 $\\pm 2\\pi$ 包裹加 96 个随机种子），并用连续性代价 `norm(dq) + 0.65 * norm(ddq)` 防止关节跳变；底层 C++ 使用自适应阻尼的 **DLS 阻尼最小二乘法**，关节空间通过**五次多项式插值**保证位置、速度、加速度连续。\n> 3. **碰撞检测**：覆盖自碰撞、工具-本体、工具-盆体三类碰撞，安全间隙阈值设为 **2 mm**。\n>\n> **工程架构**：整体采用 **MATLAB R2025a GUI + C++17 MEX 加速层**的双链路设计。C++ 层集成了 `Eigen3`、`FCL`、`KDL` 和 `urdfdom`，并用 `thread_local` 缓存减少重复构造开销；如果 MEX 求解失败，系统会自动回退到 MATLAB 主链，保证 GUI 始终可用。硬件端通过 **30003 端口**（125 Hz RTDE，大端序解析关节角）读取状态，通过 **30002 端口**发送 `movej`/`stopj` 等 URScript 指令。\n>\n> **不足与反思**：目前在切入段（首段）的连续 IK 鲁棒性上还有提升空间，后续我会考虑引入更强的轨迹热启动、局部重规划，以及末端力控顺应铲泥。\n\n### 4.3 5 分钟展开版框架（老师深入追问时按此展开）\n\n1. **为什么拆三段轨迹？**（物理意义：切入角决定阻力、圆弧段装载物料、垂直段防止洒料）→ 详看 [02_轨迹规划与运动学IK.md](02_轨迹规划与运动学IK.md)。\n2. **为什么用 DLS 而不是伪逆或 KDL LMA？**（奇异点稳定性 + 速度与成功率实测对比）→ 详看 [02_轨迹规划与运动学IK.md](02_轨迹规划与运动学IK.md)。\n3. **怎么解决 MATLAB 慢和碰撞检测开销？**（C++17 MEX + FCL + `thread_local` 缓存 + 稀疏碰撞复检）→ 详看 [03_碰撞检测与C++_MEX加速.md](03_碰撞检测与C++_MEX加速.md)。\n4. **怎么和真机通信？**（30003 RTDE 字节偏移 253 大端序 + 30002 URScript）→ 详看 [04_实时通信与工程控制.md](04_实时通信与工程控制.md)。\n5. **遇到的最大难点和改进方向？**（切入段 IK 连续性）→ 详看 [06_考研复试高频QA.md](06_考研复试高频QA.md)。\n\n---\n\n## 5. 文档导航\n\n| 编号 | 文件名 | 核心内容 |\n| :---: | :--- | :--- |\n| 00 | `00_项目总览与复试话术.md` | 项目定位、核心闭环、30 秒/2 分钟/5 分钟复试话术 |\n| 01 | `01_系统架构与数据流.md` | GUI 入口、7 大模块分工、`state` 总线、URDF 与 YAML 配置 |\n| 02 | `02_轨迹规划与运动学IK.md` | 三段式轨迹、五次多项式推导、DLS 推导、多级权重与多种子策略 |\n| 03 | `03_碰撞检测与C++_MEX加速.md` | 三类碰撞检测、C++ MEX 分层、编译依赖、双链路回退 |\n| 04 | `04_实时通信与工程控制.md` | 30003 RTDE 与 30002 URScript、字节解析与安全机制 |\n| 05 | `05_核心函数与文件速查表.md` | 关键文件/函数/参数/阈值一页速查 |\n| 06 | `06_考研复试高频QA.md` | 理论、工程、难点反思三大类高频追问与标准回答 |\n"}, {"id": "01", "file": "01_系统架构与数据流.md", "title": "01 系统架构与数据流", "content": "# 01 系统架构与数据流\n\n> **核心主线入口**：[main_realtime_trajectory_fit_gui.m](../../realtime_trajectory_fit_gui/main_realtime_trajectory_fit_gui.m)  \n> **核心架构特征**：模块化 MATLAB GUI + `state` 全局数据总线 + C++17 MEX 加速层（失败自动回退 MATLAB）。\n\n---\n\n## 1. 模块分层与职责\n\n主线位于 `realtime_trajectory_fit_gui/` 目录下，共分为 **7 个 MATLAB 子模块 + 1 个 C++ MEX 加速层**：\n\n| 模块目录/文件 | 核心职责 |\n| :--- | :--- |\n| `main_realtime_trajectory_fit_gui.m` | 主入口：路径加载、初始化 `state`、绑定 UI 回调、调度场景刷新与轨迹求解 |\n| `ui/rtfg_ui.m`、`ui/rtfg_ui_text.m` | UI 构建：主窗口控件行、轨迹参数子窗口、环境位姿子窗口、状态栏与进度条 |\n| `rendering/rtfg_render.m` | 3D 场景渲染：机器人模型、盆体环境、目标轨迹、TCP 姿态 Z 轴箭头与碰撞标记 |\n| `kinematics/rtfg_kinematics.m` | IK 求解调度：封装 `trackTrajectory`，优先调用 C++ MEX，异常/失败时自动回退 MATLAB 主链 |\n| `collision/rtfg_collision.m` | 三类碰撞检测（自碰撞 / 工具-本体 / 工具-盆体）与碰撞配置构建（2 mm 阈值） |\n| `trajectory/rtfg_quintic_joint_series.m` | 五次多项式关节空间插值，保证起止位置/速度/加速度平滑过渡 |\n| `trajectory/rtfg_downsample_target_plan_keep_boundaries.m` | 边界保留降采样：压缩轨迹点数时强制保留首尾点、段切换点与过渡窗口点 |\n| `io/rtfg_io.m` | YAML 运行时配置读写、URDF 初始关节角读取与位姿写回、路径管理 |\n| `utils/rtfg_utils.m` | 位姿变换、轨迹变换与常用向量工具 |\n| `mex/` | C++17 MEX 加速层（`src/` 下 6 个 `.cpp` + 5 个 `.h`，预编译产物 `mex/bin/rtfg_solver_mex.mexa64`） |\n\n---\n\n## 2. `state` 全局数据总线\n\nGUI 所有回调与算法模块都通过一个统一的 `state` 结构体交换数据（定义见 [main_realtime_trajectory_fit_gui.m:26-49](../../realtime_trajectory_fit_gui/main_realtime_trajectory_fit_gui.m#L26-L49)）：\n\n| 字段 | 含义 |\n| :--- | :--- |\n| `paths` | 项目关键路径集合（场景 URDF、碰撞 URDF、YAML 配置、依赖 GUI 目录等） |\n| `envGeom` | 盆体等环境几何参数 |\n| `trajParams` | 三段式铲泥轨迹参数（`left_wall_offset`, `mud_height`, `approach_len`, `theta_deg`, `depth`, `x_plane`） |\n| `pose` | 环境相对机器人基座的位姿（`x, y, z, roll_deg, pitch_deg, yaw_deg`） |\n| `initialJointPosition` / `currentQ` | 从场景 URDF 读取的初始关节角及当前预览关节角 |\n| `robot` / `collisionRobot` | MATLAB 渲染用机器人模型与碰撞检测专用简化机器人模型 |\n| `previewAnchorQSeries` / `previewQSeries` | 锚点 IK 关节解序列 / 五次多项式插值后的完整预览关节序列 |\n| `previewTcpPath` / `previewTargetZAxes` | 预览 TCP 笛卡尔路径与目标 Z 轴姿态预览 |\n| `collisionEnv` / `collisionConfig` / `collisionResults` | 碰撞环境几何体、阈值配置（2 mm）与检测结果 |\n| `traj` | 完整轨迹规划结果对象 |\n| `ui` | UI 控件句柄与相机视角状态 |\n\n> **面试加分点**：这种设计类似于轻量级的**单向状态总线（State Bus）**，避免了 GUI 回调函数之间零散地传递十几个参数，调参时只需更新 `trajParams`/`pose` 并调用 `invalidatePreviewResults()` 使旧预览失效，状态一致性清晰可控。\n\n---\n\n## 3. 端到端数据流\n\n```mermaid\nflowchart TD\n    UI[用户调整 GUI 滑条 / 重载 YAML] --> CB[onTrajectoryParamChanged / onPoseParamChanged]\n    CB --> INV[invalidatePreviewResults<br/>清空旧预览并禁用运行按钮]\n    INV --> REF[refreshScene<br/>更新 3D 场景与环境位姿]\n    REF --> GEN[生成 3D 目标铲泥轨迹<br/>seg0→seg1→seg2]\n    GEN --> DS[边界保留降采样<br/>keep_boundaries]\n    DS --> TRK{trackTrajectory}\n    TRK -->|优先| MEX[C++ MEX 加速层<br/>rtfg_solver_mex.mexa64]\n    TRK -->|失败/不可用回退| MAT[MATLAB IK 主链<br/>rtfg_kinematics.m]\n    MEX --> OUT[写回 state.previewQSeries / collisionResults]\n    MAT --> OUT\n    OUT --> REN[rtfg_render.m<br/>更新 3D 机器人、轨迹与碰撞标记]\n```\n\n---\n\n## 4. URDF 模型与 YAML 运行时配置\n\n### 4.1 两个 URDF 模型的分工\n- **`environmental_model/assembly_with_block_with_basin.urdf`**：完整装配场景 URDF（含 UR10 机械臂、铲斗末端、底座 `base_jizuo` 与带盆体工作台 `block_with_basin`），用于主 GUI 渲染和环境位姿写回。\n- **`environmental_model/ur10_shovel_only.urdf`**：仅包含 UR10 与铲斗的精简 URDF，专门用于碰撞检测，避免多余静态场景网格拖慢计算。\n- **关键连杆命名**：基座 `ur10`，末端 TCP 连杆 `sensor_shovel_tcp`。\n\n### 4.2 YAML 运行时配置\n位于 [environment_runtime_config.yaml](../../realtime_trajectory_fit_gui/environment_runtime_config.yaml)，把**轨迹参数**与**环境位姿**持久化存储，支持一键重载、保存与写回 URDF。典型参数如下：\n\n```yaml\ntrajectory:\n  parameters:\n    left_wall_offset: 0.195334  # 入泥点到左侧壁水平距离 (m)\n    mud_height: 0.108000        # 泥面距盆底高度 (m)\n    approach_len: 0.234900      # 起始点到入泥点斜线长度 (m)\n    theta_deg: -30.000000       # 入泥角 (deg，负值表示向下切入)\n    depth: 0.052120             # 入泥点相对泥面的垂直下扎深度 (m)\n    x_plane: -0.005312          # YOZ 轨迹所在世界 X 截面位置 (m)\nenvironment_pose:\n  target_joint: \"base_jizuo_to_block_with_basin_frame\"\n  pose:\n    x: -1.830000\n    y: 0.000000\n    z: 0.000000\n    roll_deg: 0.000000\n    pitch_deg: 0.000000\n    yaw_deg: 180.000000\n```\n\n> **面试话术**：“我把‘算法参数’和‘环境标定位姿’全部解耦到了 YAML 配置文件里。这样换了一个实验台或盆体位置后，不需要改一行代码，直接通过 GUI 调好并写回 YAML/URDF 就能复现。”\n"}, {"id": "02", "file": "02_轨迹规划与运动学IK.md", "title": "02 轨迹规划与运动学 IK", "content": "# 02 轨迹规划与运动学 IK\n\n> 这一篇是考研复试中**理论含金量最高、老师最爱追问公式**的部分，重点掌握：三段式轨迹物理意义、五次多项式插值 $C^2$ 连续性、DLS 阻尼最小二乘法推导、多级权重与多种子策略。\n\n---\n\n## 1. 三段式铲泥轨迹设计\n\n整条铲泥轨迹定义在 **YOZ 平面**内，由 `x_plane` 参数控制世界坐标系下的 X 截面位置，分为三个物理阶段：\n\n1. **`seg0` 斜线切入段**：从 `approach_start_point` 沿入泥角 $\\theta$（如 `-30°`，负值表示向下切入）直线切入泥面至 `entry_point`，长度为 `approach_len`。\n2. **`seg1` 圆弧装载段**：以约 `0.4 m` 半径（如配置中 derived_values 为 `0.389 m`）做圆弧铲挖运动至 `arc_end_point`，使铲斗逐渐抬平并装满物料。\n3. **`seg2` 垂直提升段**：从圆弧终点沿世界 Z 轴方向垂直提起，避免铲斗倾斜导致泥料洒落。\n\n### 边界保留降采样\n为了在保证关键几何特征不丢失的前提下减少 IK 求解点数，项目实现了 [rtfg_downsample_target_plan_keep_boundaries.m](../../realtime_trajectory_fit_gui/trajectory/rtfg_downsample_target_plan_keep_boundaries.m)：\n- 将轨迹**起点、终点、段切换点（`segmentTransitionIndices`）和过渡窗口点（`transitionWindowIndices`）**标记为 `mustKeep`（强制保留）。\n- 其余点按 `linspace` 均匀采样凑满 `maxPts`。\n- **工程意义**：既加快了 IK 求解速度，又防止降采样削掉段间拐点导致轨迹变形。\n\n---\n\n## 2. 五次多项式关节空间插值\n\n在锚点 IK 求解完成后，项目通过 [rtfg_quintic_joint_series.m](../../realtime_trajectory_fit_gui/trajectory/rtfg_quintic_joint_series.m) 进行关节空间插值，核心代码仅 4 行：\n\n```matlab\nt = linspace(0, 1, max(2, nPts)).';\ns = 10 * t.^3 - 15 * t.^4 + 6 * t.^5;\ndq = atan2(sin(qEnd - qStart), cos(qEnd - qStart));\nqSeries = qStart + dq .* s;\n```\n\n### 数学推导（复试白板常考）\n设归一化时间参数 $\\tau \\in [0, 1]$，时间缩放函数 $s(\\tau)$ 满足起止位置、速度、加速度共 6 个边界条件：\n$$s(0)=0,\\quad s(1)=1,\\quad \\dot{s}(0)=0,\\quad \\dot{s}(1)=0,\\quad \\ddot{s}(0)=0,\\quad \\ddot{s}(1)=0$$\n求解五次多项式系数可得：\n$$s(\\tau) = 10\\tau^3 - 15\\tau^4 + 6\\tau^5$$\n$$\\dot{s}(\\tau) = 30\\tau^2 - 60\\tau^3 + 30\\tau^4$$\n$$\\ddot{s}(\\tau) = 60\\tau - 180\\tau^2 + 120\\tau^3$$\n- **为什么不用三次多项式？** 三次多项式只能保证起止速度为 0，但加速度在起止点会发生**突变**（加加速度 jerk 无穷大），导致真实机械臂电机电流冲击与抖动；五次多项式可同时保证起止**位置、速度、加速度均连续（$C^2$ 连续）**。\n- **角度差包裹细节**：代码中 `dq = atan2(sin(qEnd - qStart), cos(qEnd - qStart))` 用于将关节角差值映射到 $[-\\pi, \\pi]$，避免因为 $\\pm\\pi$ 跨越导致机械臂“绕一整圈”。\n\n---\n\n## 3. 逆运动学（IK）求解策略\n\n### 3.1 多级权重退化机制\n面对铲泥轨迹中可能出现的奇异位形或可达性边界，求解器按优先级逐级放宽姿态约束：\n$$\\text{strict} \\rightarrow \\text{relaxed} \\rightarrow \\text{very\\_relaxed} \\rightarrow \\text{position\\_only}$$\n- 前三级同时约束位置与姿态，逐步降低姿态误差权重，优先保证关键位置可达；\n- 若全部失败，退化到 `position_only`，确保末端至少到达目标位置。\n\n### 3.2 多种子扩展与连续性代价\n同一末端位姿在 6-DOF 机械臂上存在多组逆解（如肘上/肘下、腕翻/不翻）。项目采用如下种子扩展顺序：\n1. 上一帧有效解 `q_prev`（热启动，利用轨迹局部连续性）\n2. 预设 `home_q`\n3. 零构型 `zeros(1,6)`\n4. 关节 5/6 的 $\\pm 2\\pi$ 包裹等效构型\n5. 最多 **96 个随机种子**（全局探索逃离局部极小）\n\n候选解按**连续性代价**择优：\n$$\\text{Cost} = \\Vert{}\\Delta q\\Vert{}_2 + 0.65 \\Vert{}\\Delta^2 q\\Vert{}_2$$\n- 第一项 $\\Vert{}\\Delta q\\Vert{}_2$ 惩罚**关节位移突变**（保证相邻两帧尽量接近）；\n- 第二项 $0.65 \\Vert{}\\Delta^2 q\\Vert{}_2$ 惩罚**二阶差分（加速度突变）**，进一步抑制轨迹抖动。\n\n---\n\n## 4. C++ 层核心算法：自适应阻尼最小二乘法（DLS）\n\n对于非线性正运动学 $x = f(q)$，一阶微分关系为 $\\dot{x} = J(q)\\dot{q}$。设当前位姿误差为 $e \\in \\mathbb{R}^6$，迭代求解增量 $\\Delta q$。\n\n### 4.1 为什么普通伪逆会失效？\n普通雅可比伪逆 $\\Delta q = J^\\dagger e = J^T (J J^T)^{-1} e$ 在机械臂接近**奇异位形（Singularity）**时，$J$ 的最小奇异值 $\\sigma_{\\min} \\to 0$，导致 $(J J^T)^{-1}$ 病态放大，算出极大的 $\\Delta q$，引发关节剧烈跳变甚至发散。\n\n### 4.2 DLS（Levenberg-Marquardt 风格）公式\n引入阻尼项 $\\lambda > 0$，转化为带正则化的最小二乘问题：\n$$\\min_{\\Delta q} \\quad \\Vert{}J \\Delta q - e\\Vert{}_2^2 + \\lambda^2 \\Vert{}\\Delta q\\Vert{}_2^2$$\n对 $\\Delta q$ 求导并令其为 0，可得正规方程：\n$$(J^T J + \\lambda^2 I)\\Delta q = J^T e$$\n等价的右伪逆形式（在冗余或 6×6 场景常用）：\n$$\\Delta q = J^T (J J^T + \\lambda^2 I)^{-1} e$$\n\n### 4.3 项目工程参数\n- **自适应阻尼 $\\lambda$**：误差较大或接近奇异时增大 $\\lambda$ 提高稳定性，接近目标时减小 $\\lambda$ 加速收敛。\n- **步长限幅**：单步关节增量 $\\Vert{}\\Delta q\\Vert{}_\\infty \\le 0.45\\text{ rad}$，防止单次迭代跨过目标谷底。\n- **最大迭代次数**：`60` 次。\n- **为什么实现了 KDL LMA 却未默认启用？** 仓库中 `ik_solver.cpp` 同时实现了自定义 DLS 和 KDL 的 LMA 求解器，但实测在铲泥轨迹场景下，自定义 DLS 的**收敛速度与成功率**均优于默认 KDL LMA。\n\n---\n\n## 5. 复试高频口语话术\n\n> “我把 IK 求解做成了两层保障：**单点层面**用自适应阻尼最小二乘法（DLS），它在靠近奇异点时通过 $\\lambda^2 I$ 抑制了雅可比求逆的数值爆炸，并且做了 0.45 rad 步长限幅；**整条轨迹层面**用多级权重退化和多种子热启动，再用 `norm(dq) + 0.65*norm(ddq)` 作为连续性代价选最优解，避免机械臂在两个逆解分支之间突然‘翻肘’。最后用五次多项式做关节插值，保证起止位置、速度、加速度 $C^2$ 连续。”"}, {"id": "03", "file": "03_碰撞检测与C++_MEX加速.md", "title": "03 碰撞检测与 C++ MEX 加速", "content": "# 03 碰撞检测与 C++ MEX 加速\n\n> 这一篇重点展示你的**工程落地能力与性能优化思维**——面试官看到“MATLAB + C++ MEX + FCL + Eigen3 + KDL + thread_local”通常会认为你不仅懂控制理论，还具备扎实的系统开发能力。\n\n---\n\n## 1. 三类碰撞检测设计\n\n铲泥任务中铲斗贴近盆壁运动，项目在 MATLAB 层（`collision/rtfg_collision.m`）和 C++ 层（`mex/src/collision_checker.cpp`）实现了三类碰撞检测，统一使用 **2 mm 安全间隙阈值**（`clearanceThreshold = 2e-3`）：\n\n| 碰撞类型 | 检测对象 | 物理风险 |\n| :--- | :--- | :--- |\n| **自碰撞（Self-collision）** | UR10 各连杆之间（排除相邻连杆） | 折叠构型下大臂/小臂/腕部互相干涉 |\n| **工具-本体（Tool-Robot）** | 铲斗末端工具 vs 机械臂连杆 | 腕部大角度翻转时铲斗刮碰小臂或底座 |\n| **工具-盆体（Tool-Basin）** | 铲斗末端工具 vs 盆体包围盒（`BasinBox`） | 切入或圆弧装载阶段铲斗撞穿盆壁/盆底 |\n\n> **工程细节**：碰撞检测使用的是精简版 URDF `environmental_model/ur10_shovel_only.urdf`，剥离了不必要的静态展示网格，显著降低几何求交开销。\n\n---\n\n## 2. C++ MEX 加速层架构\n\n`realtime_trajectory_fit_gui/mex/src/` 共包含 **6 个 `.cpp` + 5 个 `.h`**，采用清晰的模块化分层：\n\n| 文件 | 核心职责 |\n| :--- | :--- |\n| `types.h` | 定义全部 C++ 数据结构：`RobotModel`、`SegmentSpec`、`BasinBox`、`SolverConfig` 等 |\n| `robot_model.cpp` | 使用 `urdfdom` 解析 URDF，构建 `KDL::Chain`，提供正运动学（FK）、数值雅可比与 STL 网格解析 |\n| `ik_solver.cpp` | 实现自定义自适应 DLS 与 KDL LMA 双求解器，及多种子扩展逻辑 |\n| `collision_checker.cpp` | 基于 **FCL**（Flexible Collision Library）实现三类碰撞检测，利用 `thread_local` 缓存避免重复分配 |\n| `trajectory_solver.cpp` | 完整求解管线：**锚点 IK → 五次多项式回放 → 稀疏碰撞复检** |\n| `mex_entry.cpp` | `mexFunction` 入口：负责 MATLAB `mxArray` 结构体与 C++ 对象之间的双向转换 |\n| `utils.cpp` | 数学工具函数：`poseError`、`slerp`（四元数球面线性插值）、`quinticBlend`、`continuityCost` |\n\n### 求解管线中的“稀疏碰撞复检”优化\n在 `trajectory_solver.cpp` 中，不是对每一个插值微步都做昂贵的 FCL 网格求交，而是采用：\n1. 先对**降采样后的锚点**求 IK；\n2. 用**五次多项式**回放插值出密集关节序列；\n3. 对密集序列执行**稀疏碰撞复检**，在精度与耗时之间取得平衡。\n\n---\n\n## 3. 编译与依赖生态\n\n编译脚本位于 `realtime_trajectory_fit_gui/mex/build_mex.m`，编译产物为预编译动态库 `mex/bin/rtfg_solver_mex.mexa64`，关键编译参数为 **`-std=c++17 -O3`**。\n\n主要 C++ 依赖库：\n- **Eigen3**：高性能矩阵/向量运算（DLS 求逆、位姿变换）\n- **FCL (`libfcl-dev`)**：三维网格与包围盒的碰撞检测/最小距离计算\n- **Orocos KDL (`liborocos-kdl-dev`)** + **ROS 2 Humble `kdl_parser`**：运动学链构建与 FK/IK 计算\n- **urdfdom (`liburdfdom-dev`)** + **console_bridge**：URDF 模型解析\n\n性能基准测试脚本：\n- `realtime_trajectory_fit_gui/mex/benchmark_mex_vs_matlab.m`\n- `realtime_trajectory_fit_gui/mex/benchmark_simple.m`\n\n---\n\n## 4. 双链路自动回退设计（工程亮点）\n\n```mermaid\nflowchart LR\n    Call[rtfg_kinematics.m<br/>trackTrajectory] --> Try[尝试调用 C++ MEX<br/>rtfg_solver_mex.mexa64]\n    Try -->|成功| Ok[直接返回轨迹与碰撞结果]\n    Try -->|未编译 / 求解异常| Fallback[自动回退到 MATLAB 主链]\n    Fallback --> Ok\n```\n\n**为什么要保留双链路，而不是直接删掉 MATLAB 实现？**\n1. **可移植性**：在没有安装 Eigen/FCL/KDL/ROS 2 依赖的纯 MATLAB 环境下，项目仍可开箱运行。\n2. **鲁棒性**：当 C++ 层因极端参数或边界情况求解失败时，GUI 不会崩溃，自动回退到 MATLAB 链路兜底。\n3. **可验证性**：方便做 **MEX vs MATLAB 交叉验证与性能基准测试**（`benchmark_mex_vs_matlab.m`），确保 C++ 移植没有引入数学偏差。\n\n---\n\n## 5. 复试高频口语话术\n\n> “因为 GUI 调参需要实时反馈，纯 MATLAB 跑一整条轨迹的 IK 加碰撞检测比较慢。所以我把最耗时的计算核心用 **C++17** 重写成了 MEX 模块，底层用 **Eigen3** 做矩阵计算、**KDL** 建运动学链、**FCL** 做碰撞检测，同时加了 `thread_local` 缓存和稀疏碰撞复检来进一步压低耗时。同时我保留了 **MEX 优先、MATLAB 自动回退**的双链路机制，既保证了性能，又保证了跨环境可用性和结果可校验。”"}, {"id": "04", "file": "04_实时通信与工程控制.md", "title": "04 实时通信与工程控制", "content": "# 04 实时通信与工程控制\n\n> 这一篇对应真机落地部分（`ur10_gui_control.m` 和 `ur10_realtime_sync.m`）。面试官常问：“你们的仿真跑通了，怎么控制真实的 UR10 机械臂？”\n\n---\n\n## 1. UR10 双端口 TCP 通信架构\n\n项目采用 **“状态读取”与“指令下发”分离** 的双端口 TCP 通信模式，避免读写阻塞：\n\n| 端口 | 协议/功能 | 频率 / 格式 | 核心细节 |\n| :---: | :--- | :--- | :--- |\n| **30003** | **RTDE / Real-time Client 实时状态流**（只读反馈） | **125 Hz**（8 ms 一帧） | 二进制大端序 `double`；有效包长为 **1220 / 1116 / 1108 字节**（取决于固件版本）；`q_actual` 字节偏移量为 **253**（1-based） |\n| **30002** | **URScript 指令端口**（控制下发） | 按需发送 ASCII 字符串 | 发送 `movej(...)`、`stopj(...)` 等标准 URScript 指令 |\n\n```mermaid\nflowchart LR\n    subgraph PC[MATLAB 上位机]\n        GUI[ur10_gui_control.m<br/>ur10_realtime_sync.m]\n    end\n    subgraph UR10[UR10 控制柜]\n        P30003[端口 30003<br/>实时状态流 125 Hz]\n        P30002[端口 30002<br/>URScript 解释器]\n    end\n    P30003 -->|二进制包 1220/1116/1108B<br/>偏移 253 解析 q_actual| GUI\n    GUI -->|movej / stopj 字符串| P30002\n```\n\n---\n\n## 2. 二进制数据解析要点\n\n从端口 30003 接收到的原始字节流不能直接当浮点数用，必须注意两个底层细节：\n\n1. **包长校验**：不同 UR 固件版本（CB3 / e-Series 等）的数据包总长度不同，代码校验有效包长为 `1220`、`1116` 或 `1108` 字节，丢弃半包/粘包或异常帧，防止解析错位。\n2. **字节序转换（Endianness）**：UR 控制柜按**网络字节序（大端序 Big-Endian）**发送 IEEE 754 `double`（每个关节 8 字节，6 个关节共 48 字节），而 x86 PC 通常是小端序。解析时从第 `253` 字节（1-based 索引）开始读取 6 个 `double` 并按大端序解码，得到真实关节角 `q_actual`。\n\n---\n\n## 3. 指令下发与安全机制\n\n- **关节空间运动 `movej`**：传入目标关节角 `[q1, q2, q3, q4, q5, q6]`、加速度 `a` 与速度 `v`，让机械臂在关节空间平滑运动到目标位姿（常用于回起始点或回放轨迹）。\n- **紧急停止 `stopj`**：在异常或用户点击停止时，通过 30002 端口立即下发带减速度的 `stopj`，避免直接断电造成抱闸冲击。\n- **先预览后执行**：主线 GUI 要求先完成轨迹拟合与碰撞检测（`collisionEnabled = true`），通过后再开启运行按钮（`setRunEnabled(state, true)`），从交互流程上防止误触执行未校验轨迹。\n\n---\n\n## 4. 复试高频口语话术\n\n> “真机控制这边我采用了 UR10 经典的**双端口 TCP 方案**：**30003 端口**以 **125 Hz** 接收控制柜发回的实时状态流，做了 **1220/1116/1108 字节**的固件包长兼容校验，并按**大端序**从 1-based 偏移 **253 字节**处解析出 6 个关节的 `q_actual`；**30002 端口**则专门用来下发 `movej`、`stopj` 这些 URScript 指令。这样状态监控和控制下发互不阻塞，而且配合前端的碰撞预检与 `stopj` 保护，保证了实验过程的安全。”"}, {"id": "05", "file": "05_核心函数与文件速查表.md", "title": "05 核心函数与文件速查表", "content": "# 05 核心函数与文件速查表\n\n> 供复试前快速过一遍，或者老师现场指着某个模块追问时迅速定位。\n\n---\n\n## 1. MATLAB 主线文件与职责\n\n| 模块 | 文件路径 | 关键功能 / 函数 |\n| :--- | :--- | :--- |\n| **主入口** | `realtime_trajectory_fit_gui/main_realtime_trajectory_fit_gui.m` | 初始化 `state`、绑定回调、`refreshScene`、协调 UI 与求解 |\n| **UI 层** | `realtime_trajectory_fit_gui/ui/rtfg_ui.m` | 构建主窗口、轨迹/环境滑条子窗口、状态/进度条更新 |\n| **渲染层** | `realtime_trajectory_fit_gui/rendering/rtfg_render.m` | 渲染机器人、盆体、轨迹线、目标 Z 轴预览、碰撞标记 |\n| **运动学** | `realtime_trajectory_fit_gui/kinematics/rtfg_kinematics.m` | `trackTrajectory` 调度，MEX 优先、MATLAB 回退 |\n| **碰撞检测** | `realtime_trajectory_fit_gui/collision/rtfg_collision.m` | 构建碰撞配置（2 mm 阈值）、执行三类碰撞检测 |\n| **插值** | `realtime_trajectory_fit_gui/trajectory/rtfg_quintic_joint_series.m` | 五次多项式关节插值 $s(\\tau)=10\\tau^3-15\\tau^4+6\\tau^5$ |\n| **降采样** | `realtime_trajectory_fit_gui/trajectory/rtfg_downsample_target_plan_keep_boundaries.m` | 保留首尾、段切换点与过渡窗口的轨迹降采样 |\n| **IO 配置** | `realtime_trajectory_fit_gui/io/rtfg_io.m` | YAML 读写、URDF 初始关节角读取与位姿写回 |\n| **工具** | `realtime_trajectory_fit_gui/utils/rtfg_utils.m` | 位姿变换、轨迹变换、向量工具 |\n| **真机通信** | `ur10_gui_control.m` / `ur10_realtime_sync.m` | 30003 RTDE 状态接收与 30002 URScript 下发 |\n\n---\n\n## 2. C++ MEX 层文件与职责\n\n| 文件路径（位于 `realtime_trajectory_fit_gui/mex/`） | 核心内容 |\n| :--- | :--- |\n| `src/types.h` | `RobotModel`, `SegmentSpec`, `BasinBox`, `SolverConfig` 等数据结构 |\n| `src/robot_model.cpp` | URDF 加载（`urdfdom`）、KDL chain 构建、FK、数值雅可比、STL 解析 |\n| `src/ik_solver.cpp` | 自定义自适应 DLS + KDL LMA 双求解器、多种子扩展 |\n| `src/collision_checker.cpp` | FCL 三类碰撞检测、`thread_local` 缓存 |\n| `src/trajectory_solver.cpp` | 锚点 IK → 五次多项式回放 → 稀疏碰撞复检 |\n| `src/mex_entry.cpp` | `mexFunction` 入口，`mxArray ↔ C++` 双向转换 |\n| `src/utils.cpp` | `poseError`, `slerp`, `quinticBlend`, `continuityCost` |\n| `build_mex.m` | `-std=c++17 -O3` 编译脚本，输出 `bin/rtfg_solver_mex.mexa64` |\n| `benchmark_mex_vs_matlab.m` | MEX 与 MATLAB 性能及结果对比基准测试 |\n\n---\n\n## 3. 关键参数与阈值一页速查\n\n| 参数 / 指标 | 数值 / 名称 | 所在位置 / 说明 |\n| :--- | :--- | :--- |\n| 基座连杆 / TCP 连杆 | `ur10` / `sensor_shovel_tcp` | URDF 模型定义 |\n| 完整场景 URDF | `environmental_model/assembly_with_block_with_basin.urdf` | 渲染与位姿写回 |\n| 碰撞检测 URDF | `environmental_model/ur10_shovel_only.urdf` | 精简碰撞模型 |\n| 铲泥圆弧半径 | `~0.4 m`（YAML derived_values 示例 `0.389 m`） | `seg1` 圆弧装载段 |\n| 碰撞安全间隙阈值 | **2 mm** (`clearanceThreshold = 2e-3`) | 三类碰撞检测共用 |\n| DLS 单步最大步长 | **≤ 0.45 rad** | C++ `ik_solver.cpp` |\n| DLS 最大迭代次数 | **60 次** | C++ `ik_solver.cpp` |\n| 多级 IK 权重 | `strict → relaxed → very_relaxed → position_only` | 逐级退化策略 |\n| 随机种子数 | **96 个** | 多种子扩展全局探索 |\n| 连续性代价公式 | `norm(dq) + 0.65 * norm(ddq)` | 抑制跳变与加速度突变 |\n| RTDE 状态流端口 / 频率 | **30003 / 125 Hz** | 只读关节状态反馈 |\n| `q_actual` 字节偏移 | **253**（1-based，大端序 `double`） | 有效包长 1220/1116/1108 字节 |\n| URScript 控制端口 | **30002** | `movej` / `stopj` 指令下发 |"}, {"id": "06", "file": "06_考研复试高频QA.md", "title": "06 考研复试高频 Q&A", "content": "# 06 考研复试高频 Q&A\n\n> 涵盖 **A. 机器人学与控制理论**、**B. 工程架构与性能优化**、**C. 项目亮点、难点与未来改进** 三大板块。每题提供 **考察意图 + 标准回答 + 深入追问延伸**。\n\n---\n\n## A. 机器人学与控制理论\n\n### Q1：你的项目中正运动学和逆运动学是怎么实现的？为什么 IK 会有多解？\n- **考察意图**：基础机器人学概念是否扎实。\n- **标准回答**：正运动学是基于 URDF/DH 参数（C++ 层用 `urdfdom` 解析并构建 `KDL::Chain`），逐级连乘齐次变换矩阵得到末端 TCP（`sensor_shovel_tcp`）位姿。逆运动学则是已知末端位姿反求 6 个关节角，因为存在非线性三角函数耦合，UR10 这类 6-DOF 机械臂通常存在多组等效构型（如肘上/肘下、肩左/肩右、腕部翻转），所以我们引入了**多种子扩展**和**连续性代价** `norm(dq) + 0.65*norm(ddq)` 来选出最平滑的一支解。\n- **追问延伸**：如果关节角跨越 $\\pm\\pi$ 怎么办？→ 在五次多项式插值中使用 `atan2(sin(dq), cos(dq))` 包裹到 $[-\\pi, \\pi]$，避免机械臂绕一整圈。\n\n### Q2：说说你用的 DLS（阻尼最小二乘法）和普通雅可比伪逆有什么区别？\n- **考察意图**：是否真正理解奇异位形与数值优化。\n- **标准回答**：普通伪逆 $\\Delta q = J^T (J J^T)^{-1} e$ 在机械臂靠近奇异点时，雅可比矩阵 $J$ 秩亏或最小奇异值趋近 0，求逆会导致关节速度/步长爆炸。DLS 在正则项中加入阻尼系数 $\\lambda$，求解 $\\Delta q = J^T (J J^T + \\lambda^2 I)^{-1} e$，相当于在“减小末端误差”和“限制关节步长”之间做权衡，牺牲一点收敛速度换取奇异点附近的数值稳定性。代码中我还加了 $\\le 0.45\\text{ rad}$ 步长限幅和最多 60 次迭代。\n- **追问延伸**：为什么项目里实现了 KDL LMA 却没启用？→ 实测在铲泥轨迹场景下，我们针对任务调参的自适应 DLS 收敛速度和成功率都优于默认 KDL LMA。\n\n### Q3：为什么选五次多项式插值，而不是三次多项式或直线插值？\n- **考察意图**：轨迹规划平滑性与电机控制常识。\n- **标准回答**：直线插值在转折点速度不连续，电机冲击极大；三次多项式只能约束起止位置和速度（$C^1$ 连续），起止点加速度仍会突变，产生无穷大的加加速度（jerk），容易激起机械臂抖动。五次多项式 $s(\\tau) = 10\\tau^3 - 15\\tau^4 + 6\\tau^5$ 有 6 个自由度，可以同时让起止位置、速度、加速度都为 0 或满足给定边界（$C^2$ 连续），运行更平稳。\n\n### Q4：为什么把“锚点求 IK”和“关节空间五次插值”结合起来？\n- **考察意图**：理解笛卡尔空间规划与关节空间规划的互补性。\n- **标准回答**：铲泥任务需要末端在笛卡尔空间严格走“切入→圆弧→提升”的几何形状，所以我们先在笛卡尔空间采样关键锚点（保留段切换点和过渡窗口）做 IK；锚点之间再切回关节空间做五次多项式插值，既大幅减少了 IK 计算量，又天然避免了插值途中穿越奇异点。\n\n---\n\n## B. 工程架构与性能优化\n\n### Q5：为什么要用 MATLAB + C++ MEX 双链路，而不是全用 MATLAB 或全用 C++？\n- **考察意图**：系统架构权衡能力。\n- **标准回答**：MATLAB 非常适合做 3D 可视化、GUI 快速原型和调参，但在高频循环（IK 迭代 + FCL 碰撞求交）上解释执行开销大。把计算核心用 C++17 编译成 MEX 动态库（`-O3`），既保留了 MATLAB 易用的交互界面，又拿到了 C++ 接近原生的计算速度。同时保留 MATLAB 回退链，保证了无 C++ 依赖环境下的可移植性和崩溃兜底能力，也方便做数值交叉验证。\n\n### Q6：C++ 层选型了 Eigen3、FCL、KDL、urdfdom，分别起什么作用？`thread_local` 缓存解决什么问题？\n- **考察意图**：开源生态理解与多线程/内存优化意识。\n- **标准回答**：`urdfdom` 负责解析 URDF 模型，`KDL` 负责构建运动学链与计算 FK，`Eigen3` 负责高效的线性代数与 DLS 求解，`FCL` 负责三维网格和包围盒的碰撞检测/最小距离计算。`thread_local` 缓存让每个线程复用自己的碰撞检测对象与临时缓冲，避免在高频循环中反复申请/释放内存，降低系统调用和内存碎片开销。\n\n### Q7：讲讲你是怎么解析 UR10 125 Hz 实时状态流的？\n- **考察意图**：底层通信与字节级排错能力。\n- **标准回答**：通过 TCP 30003 端口接收二进制流。首先做了 **1220 / 1116 / 1108 字节**的包长校验以兼容不同固件并过滤半包/粘包；然后按**网络字节序（大端序）**从 1-based 偏移 **253 字节**处读取 6 个 IEEE 754 `double`，得到实时关节角 `q_actual`。控制指令则通过独立的 **30002 端口**下发 `movej` 和 `stopj`，实现读写解耦。\n\n---\n\n## C. 项目亮点、难点与未来改进\n\n### Q8：你觉得这个项目最大的亮点是什么？\n- **标准回答**：我认为亮点在于**完整的工程闭环与务实的架构设计**：不是停留在纸面跑通一条仿真曲线，而是从参数化铲泥轨迹、抗奇异 DLS 求解、2 mm 阈值三类碰撞检测，到 C++17 MEX 加速与自动回退，再到 125 Hz 真机通信，形成了一套可调参、可预览、可验证、可下发的完整工具链。\n\n### Q9：项目开发过程中遇到的最大难点是什么？目前还有什么不足？\n- **考察意图**：是否诚实反思工程问题，以及有没有清晰的解决思路。\n- **标准回答**：目前最大的难点和待优化点是 **C++ MEX 层在整条轨迹尤其是首段（切入段 `seg0`）的连续 IK 稳定性**。切入段接近盆壁且姿态约束较紧，有时单个种子会落入不理想分支，导致后续连续性代价偏高或触发回退。\n- **改进方向**：\n  1. 在首段前增加**多起点全局搜索 + 动态规划（DP）/ 图搜索**选整条轨迹代价最小的解序列，而不是贪心地逐点选解；\n  2. 结合 **ROS 2 / MoveIt 2** 做更成熟的避障与轨迹优化；\n  3. 硬件上接入末端六维力/力矩传感器，实现**阻抗/导纳控制（力控顺应铲泥）**，而不只是纯位置控制。"}];
+let currentIndex = 0;
+
+function initMermaid(theme) {
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, theme: theme === 'light' ? 'default' : 'dark' });
+  }
+}
+
+function renderMath(md) {
+  const blocks = [];
+  md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, tex) => {
+    const idx = blocks.length;
+    try {
+      blocks.push('<div class="math-block">' + katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false }) + '</div>');
+    } catch (e) {
+      blocks.push('<pre>' + tex + '</pre>');
+    }
+    return '@@MATH_BLOCK_' + idx + '@@';
+  });
+  md = md.replace(/\$([^\n$]+?)\$/g, (_, tex) => {
+    const idx = blocks.length;
+    try {
+      blocks.push(katex.renderToString(tex.trim(), { displayMode: false, throwOnError: false }));
+    } catch (e) {
+      blocks.push(tex);
+    }
+    return '@@MATH_BLOCK_' + idx + '@@';
+  });
+  return { md, blocks };
+}
+
+function restoreMath(html, blocks) {
+  return html.replace(/@@MATH_BLOCK_(\d+)@@/g, (_, idx) => blocks[Number(idx)] || '');
+}
+
+function buildNav(filterText = '') {
+  const nav = document.getElementById('navList');
+  const info = document.getElementById('searchInfo');
+  const q = filterText.trim().toLowerCase();
+  nav.innerHTML = '';
+  let count = 0;
+  DOCS.forEach((doc, idx) => {
+    const match = !q || doc.title.toLowerCase().includes(q) || doc.content.toLowerCase().includes(q);
+    if (!match) return;
+    count++;
+    const li = document.createElement('li');
+    li.className = 'nav-item' + (idx === currentIndex ? ' active' : '');
+    li.textContent = doc.title;
+    li.onclick = () => {
+      selectDoc(idx);
+      document.getElementById('sidebar').classList.remove('open');
+    };
+    nav.appendChild(li);
+  });
+  if (q) {
+    info.style.display = 'block';
+    info.textContent = '匹配 ' + count + ' / ' + DOCS.length + ' 篇';
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+async function selectDoc(idx) {
+  currentIndex = idx;
+  const doc = DOCS[idx];
+  location.hash = doc.id;
+  buildNav(document.getElementById('searchInput').value);
+
+  const { md, blocks } = renderMath(doc.content);
+  const rawHtml = marked.parse(md);
+  const html = restoreMath(rawHtml, blocks);
+  const contentEl = document.getElementById('content');
+  contentEl.innerHTML = html;
+
+  contentEl.querySelectorAll('a[href]').forEach(a => {
+    const href = a.getAttribute('href');
+    const targetIdx = DOCS.findIndex(d => d.file === href);
+    if (targetIdx !== -1) {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        selectDoc(targetIdx);
+      });
+    }
+  });
+
+  const mermaidBlocks = contentEl.querySelectorAll('pre code.language-mermaid');
+  mermaidBlocks.forEach(code => {
+    const div = document.createElement('div');
+    div.className = 'mermaid';
+    div.textContent = code.textContent;
+    code.parentElement.replaceWith(div);
+  });
+  if (window.mermaid && mermaidBlocks.length > 0) {
+    try { await mermaid.run({ querySelector: '.mermaid' }); } catch (e) { console.warn(e); }
+  }
+
+  if (window.hljs) {
+    contentEl.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+  }
+
+  const docNav = document.getElementById('docNav');
+  docNav.innerHTML = '';
+  if (idx > 0) {
+    const prev = document.createElement('button');
+    prev.textContent = '← ' + DOCS[idx - 1].title;
+    prev.onclick = () => selectDoc(idx - 1);
+    docNav.appendChild(prev);
+  } else {
+    docNav.appendChild(document.createElement('span'));
+  }
+  if (idx < DOCS.length - 1) {
+    const next = document.createElement('button');
+    next.textContent = DOCS[idx + 1].title + ' →';
+    next.onclick = () => selectDoc(idx + 1);
+    docNav.appendChild(next);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('searchInput').addEventListener('input', e => buildNav(e.target.value));
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  initMermaid(next);
+  selectDoc(currentIndex);
+});
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+initMermaid('dark');
+const hashId = location.hash.replace('#', '');
+const initialIdx = Math.max(0, DOCS.findIndex(d => d.id === hashId));
+selectDoc(initialIdx);
+</script>
+</body>
+</html>
